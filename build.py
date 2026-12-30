@@ -22,7 +22,13 @@ FIELDS = [  # (값, 분야 이름, 요약표 머리)
     ("ntt", "PQC·FHE 공통 연산 (NTT)", "공통(NTT)"),
 ]
 FIELD_KEYS = [f[0] for f in FIELDS]
-DEVICES = {"gpu", "tpu", "npu"}
+DEVICES = [  # (값, 제목, 안내) — 페이지의 대분류, 적힌 순서대로 나온다
+    ("gpu", "GPU", "GPU 를 쓴 논문이다. GPU 안의 텐서 코어를 쓴 것도 여기에 넣었다."),
+    ("tpu", "TPU", "Google Tensor Processing Unit 을 쓴 논문이다."),
+    ("npu", "NPU", "Ascend·AMD Ryzen AI·Qualcomm Hexagon 같은 신경망 처리 장치를 쓴 논문이다."),
+    ("accel", "그 밖의 AI 가속기", "AMD Versal 칩의 AI Engine 을 쓴 논문이다. FPGA 영역과 함께 쓴 것도 넣었다."),
+]
+DEVICE_KEYS = [d[0] for d in DEVICES]
 PARTS = [  # (kind, 앵커, 제목)
     ("conference", "conf", "학회"),
     ("journal", "jour", "저널"),
@@ -98,8 +104,10 @@ def load():
             errors.append(f"{where}: venue '{p.get('venue')}' 가 venues.yml 에 없다")
         if p.get("field") not in FIELD_KEYS:
             errors.append(f"{where}: field 는 {FIELD_KEYS} 중 하나")
-        if p.get("device") not in DEVICES:
-            errors.append(f"{where}: device 는 {sorted(DEVICES)} 중 하나")
+        if p.get("device") not in DEVICE_KEYS:
+            errors.append(f"{where}: device 는 {DEVICE_KEYS} 중 하나")
+        elif p["device"] != "gpu" and not p.get("note"):
+            errors.append(f"{where}: device 가 gpu 가 아니면 note 에 장치 이름을 적는다")
         if not isinstance(p.get("year"), int):
             errors.append(f"{where}: year 는 정수")
         if not isinstance(p.get("authors"), list):
@@ -168,8 +176,8 @@ def paper_li(p, tax):
             f'<span class="ti">{title}<span class="au">{esc(au)}</span>{tags}{extra}</span></li>')
 
 
-def venue_section(v, ps, tax):
-    head = f'<h4>{esc(v["abbr"])}</h4>'
+def venue_section(v, ps, tax, dev):
+    head = f'<h5>{esc(v["abbr"])}</h5>'
     if v.get("bk21"):
         head += (f'<span class="bk bk{v["bk21"]}" title="BK21플러스 IF (2018) {v["bk21"]}점">'
                  f'BK {v["bk21"]}</span>')
@@ -183,34 +191,34 @@ def venue_section(v, ps, tax):
         head += (f'<span class="jif" title="JCR {v["jif_year"]} Journal Impact Factor{" · JIF 사분위" if q else ""}">'
                  f'(IF {v["jif"]:.1f}{q})</span>')
     head += f'<span class="vn">{esc(v.get("name") or "")}</span><span class="vc">{len(ps)}편</span>'
-    idattr = "" if v["kind"] == "preprint" else f' id="v-{v["id"]}"'
+    idattr = "" if v["kind"] == "preprint" else f' id="v-{"" if dev == "gpu" else dev + "-"}{v["id"]}"'
     body = ""
     for key, label, _ in FIELDS:
         fp = sorted((p for p in ps if p["field"] == key), key=lambda p: (-p["year"], p["title"].lower()))
         if not fp:
             continue
-        body += (f'<div class="dom" data-d="{key}"><h5><span class="dot d-{key}"></span>{label} '
-                 f'<span class="cnt">{len(fp)}</span></h5><ul>' + "".join(paper_li(p, tax) for p in fp) + "</ul></div>")
+        body += (f'<div class="dom" data-d="{key}"><h6><span class="dot d-{key}"></span>{label} '
+                 f'<span class="cnt">{len(fp)}</span></h6><ul>' + "".join(paper_li(p, tax) for p in fp) + "</ul></div>")
     return f'<section class="venue"{idattr}><header class="vh">{head}</header>{body}</section>'
 
 
-def render(venues, papers, tax):
-    papers = [p for p in papers if p["device"] == "gpu"]
+def device_parts(dev, venues, papers, tax):
+    """장치 하나의 학회·저널·예비 공개본 HTML 과 집계표 줄."""
     by_venue = {}
     for p in papers:
         by_venue.setdefault(p["venue"], []).append(p)
-    parts_html = []
-    rows = []  # (제목, 분야별 수)
+    pre = "" if dev == "gpu" else dev + "-"
+    out, rows = [], []  # rows: (제목, 분야별 수)
     for kind, anchor, title in PARTS:
         vs = [v for v in venues if v["kind"] == kind and by_venue.get(v["id"])]
         if not vs:
             continue
         n = sum(len(by_venue[v["id"]]) for v in vs)
-        s = f'  <section class="part" id="{anchor}"><h2>{title} <span class="cnt">{n}편</span></h2>'
+        s = f'  <section class="part" id="{pre}{anchor}"><h3>{title} <span class="cnt">{n}편</span></h3>'
         if kind == "preprint":
             rows.append((title, Counter(p["field"] for v in vs for p in by_venue[v["id"]])))
             s += f'<p class="lead">{PREPRINT_LEAD}</p><div class="venues">'
-            s += "".join(venue_section(v, by_venue[v["id"]], tax) for v in vs) + "</div>"
+            s += "".join(venue_section(v, by_venue[v["id"]], tax, dev) for v in vs) + "</div>"
         else:
             groups = []
             for v in vs:
@@ -224,18 +232,35 @@ def render(venues, papers, tax):
                 else:  # 저널은 pin(맨 위 고정) → IF 높은 순(IF 없으면 뒤, 동점은 파일 순서)
                     gv.sort(key=lambda v: (not v.get("pin"), v.get("jif") is None, -(v.get("jif") or 0)))
                 rows.append((f"{title} · {g}", Counter(p["field"] for v in gv for p in by_venue[v["id"]])))
-                s += f'<h3>{esc(g)}</h3><div class="venues">'
-                s += "".join(venue_section(v, by_venue[v["id"]], tax) for v in gv) + "</div>"
-        parts_html.append(s + "</section>")
+                s += f'<h4>{esc(g)}</h4><div class="venues">'
+                s += "".join(venue_section(v, by_venue[v["id"]], tax, dev) for v in gv) + "</div>"
+        out.append(s + "</section>")
+    return "\n".join(out), rows
+
+
+def render(venues, papers, tax):
+    parts_html = []
+    table_rows = []  # (장치 제목 또는 None, 줄 제목, 분야별 수)
+    for dev, title, lead in DEVICES:
+        dp = [p for p in papers if p["device"] == dev]
+        if not dp:
+            continue
+        body, rows = device_parts(dev, venues, dp, tax)
+        table_rows.append((True, title, Counter(p["field"] for p in dp)))
+        table_rows += [(False, t, c) for t, c in rows]
+        parts_html.append(f'  <section class="dev" id="{dev}"><h2>{esc(title)} <span class="cnt">{len(dp)}편</span></h2>'
+                          f'<p class="lead">{esc(lead)}</p>\n{body}\n  </section>')
 
     def cells(c):
         return "".join(f"<td>{c[k] or '·'}</td>" for k in FIELD_KEYS) + f'<td class="sum">{sum(c.values())}</td>'
     total = Counter(p["field"] for p in papers)
     table = ('<div class="tablewrap"><table class="mat"><thead><tr><th>구분</th>'
              + "".join(f"<th>{h}</th>" for _, _, h in FIELDS) + "<th>계</th></tr></thead><tbody>"
-             + "".join(f'<tr class=""><th>{esc(t)}</th>{cells(c)}</tr>' for t, c in rows)
+             + "".join(f'<tr class="{"devrow" if d else ""}"><th>{esc(t)}</th>{cells(c)}</tr>' for d, t, c in table_rows)
              + f'<tr class="total"><th>합계</th>{cells(total)}</tr></tbody></table></div>')
-    kpis = f"      <span>전체 <b>{len(papers)}</b>편</span>\n" + "\n".join(
+    dcnt = Counter(p["device"] for p in papers)
+    kpis = f"      <span>전체 <b>{len(papers)}</b>편</span>\n" + "".join(
+        f'      <span>{esc(h)} <b>{dcnt[k]}</b></span>\n' for k, h, _ in DEVICES if dcnt[k]) + "\n".join(
         f'      <span><i class="dot d-{k}"></i>{h} <b>{total[k]}</b></span>' for k, _, h in FIELDS[:3])
     guide = ('  <details class="fold guide" id="guide"><summary><h2>방식·연산·최적화 표시 안내</h2>'
              '<span class="hint">방식별 부하 연산·양자 내성·시스템 관점 최적화 표 — 눌러서 펼치기</span></summary>'
@@ -271,9 +296,10 @@ def render(venues, papers, tax):
                         for x in tax["sys_opts"] if any(socnt[f][x["key"]] for f in socnt))
               + "</tbody></table></div></details>")
     select = ('    <select id="sys" aria-label="방식으로 거르기"><option value="all">방식 전체</option>' + options + "</select>")
+    nav = "".join(f'<a href="#{k}">{esc(h)}</a>' for k, h, _ in DEVICES if dcnt[k])
     tpl = TEMPLATE.read_text(encoding="utf-8")
     return (tpl.replace("{{kpis}}", kpis).replace("{{table}}", table).replace("{{guide}}", guide)
-            .replace("{{sysselect}}", select).replace("{{parts}}", "\n".join(parts_html)))
+            .replace("{{sysselect}}", select).replace("{{devnav}}", nav).replace("{{parts}}", "\n".join(parts_html)))
 
 
 def main():

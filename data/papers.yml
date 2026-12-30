@@ -1,7 +1,8 @@
 # 논문 목록 — 순서는 상관없다(페이지는 출판처 → 분야 → 연도 내림차순 → 제목순으로 정렬한다).
 # title·authors·year·venue·field·device·url 은 필수. url 이 없으면 null.
 # field: pqc(양자내성암호)·zkp(영지식 증명)·fhe(완전 동형암호)·ntt(PQC·FHE 공통 연산)
-# device: gpu·tpu·npu (지금 페이지는 gpu 만 싣는다)
+# device: gpu·tpu·npu·accel(그 밖의 AI 가속기 — Versal AI Engine 등). 페이지의 대분류다. GPU 텐서 코어를 쓴 논문은 gpu, Versal AI Engine 은 accel 에 둔다.
+#   gpu 가 아니면 평가한 장치 이름을 note 에 적는다
 # gpu_partial: true 면 "GPU 평가 포함"(응용 시스템 논문에서 GPU 구현·평가가 일부) / note: 제목 옆 짧은 메모
 # scheme(구현·평가한 방식·증명 체계, 여럿 가능)·ops(가속한 연산)·sys_opt(시스템 관점 최적화, 없으면 생략) — 값은 data/taxonomy.yml 의 분야별 key(field ntt 는 pqc 이름표). focus: 핵심 아이디어나 대상 한 줄
 
@@ -1536,3 +1537,188 @@
   focus: '반복문을 고려해 부트스트래핑 위치·수준을 정하는 동형암호 컴파일러 — HEaaN GPU 판으로 평가'
   device: gpu
   url: https://doi.org/10.1145/3669940.3707275
+
+- title: 'Enabling AI ASICs for Zero Knowledge Proof'
+  authors: [Jianming Tong, Jingtian Dang, Simon Langowski, Tianhao Huang, Asra Ali, Jeremy Kun, Jevin Jiang, Srinivas Devadas, Tushar Krishna]
+  year: 2026
+  venue: dac
+  field: zkp
+  scheme: [kernel]
+  ops: [msm, ntt, field]
+  focus: 'MORPH — 큰 수 모듈러 곱을 자리올림 없는 저정밀 행렬 곱으로 바꾸고, 자료 섞기를 피한 MSM·NTT'
+  device: tpu
+  note: TPU v6e
+  url: https://doi.org/10.1145/3770743.3804402
+
+- title: 'Leveraging ASIC AI Chips for Homomorphic Encryption'
+  authors: [Jianming Tong, Tianhao Huang, Jingtian Dang, Leo de Castro, Anirudh Itagi, Anupam Golder, Asra Ali, Jeremy Kun, Jevin Jiang, Arvind Arvind, G. Edward Suh, Tushar Krishna]
+  year: 2026
+  venue: hpca
+  field: fhe
+  scheme: [ckks]
+  ops: [ntt, basis, keyswitch]
+  sys_opt: [compiler]
+  focus: 'CROSS — 고정밀 모듈러 곱을 INT8 행렬 곱으로, 자료 재배치를 행렬에 미리 곱해 넣어 없앤 컴파일러 틀'
+  device: tpu
+  note: TPU v6e 등
+  url: https://doi.org/10.1109/hpca68181.2026.11408507
+
+- title: 'Architectural Limits of Cloud TPUs in Finite-Field Cryptography'
+  authors: [Hung Dang, Xuan Phu Dang, Tue Nguyen]
+  year: 2026
+  venue: preprint
+  field: zkp
+  scheme: [kernel]
+  ops: [ntt, field]
+  focus: '행렬 꼴 NTT 로 TPU 의 비용 효율을 GPU(cuZK)와 견줘 크게 뒤짐을 보인 측정 연구 — BN254 와 Dilithium 체'
+  device: tpu
+  note: TPU v4·v5p
+  url: https://doi.org/10.48550/arxiv.2605.25367
+
+- title: 'Adapting AlphaEvolve to Optimize Fully Homomorphic Encryption on TPUs'
+  authors: [Shruthi Gorantala, Jianming Tong, Asra Ali, Baiyu Li, Jonathan Katz, Jeremy Kun, Thomas Steinke, Abhradeep Guha Thakurta, Julian Walker, Amir Yazdanbakhsh]
+  year: 2026
+  venue: preprint
+  field: fhe
+  scheme: [tfhe, ckks]
+  ops: [bootstrap, keyswitch, polymul]
+  sys_opt: [compiler]
+  focus: '언어 모델 기반 진화 탐색(AlphaEvolve)으로 동형암호 커널 코드를 실기기 지연 기준으로 자동 개선'
+  device: tpu
+  note: TPU v5e
+  url: https://doi.org/10.48550/arxiv.2605.14718
+
+- title: 'AIE-HE: Accelerating Client-Side Processing of Homomorphic Encryption on AMD AI Engine'
+  authors: [Haruto Katakura, Ai Nozaki, Motoharu Tsuboi, Takuya Kojima, Hiroshi Nakamura, Hideki Takase]
+  year: 2026
+  venue: icpp
+  field: fhe
+  scheme: [ckks]
+  ops: [ntt]
+  sys_opt: [fusion]
+  focus: '클라이언트 쪽 CKKS 암호화 — 회전 인자 즉석 생성, 작은 NTT 로 분해, CPU 계산과 겹치기'
+  device: npu
+  note: AMD AI Engine
+  url: https://doi.org/10.1145/3832810.3832849
+
+- title: 'NPUFHE: An Efficient CKKS Execution System for Ascend NPUs'
+  authors: [Ke Changke, Jian Wang, Xuan Xu, Yijing Zong, Jiqiang Liu]
+  year: 2026
+  venue: preprint
+  field: fhe
+  scheme: [ckks]
+  ops: [ntt, keyswitch, bootstrap]
+  sys_opt: [tuning]
+  focus: '행렬 곱 NTT 의 축 안 모듈러 복원 제거, 평가 키 표현을 절반으로 줄인 부호화, 비용 모델 기반 작업 분할'
+  device: npu
+  note: Ascend 910B4
+  url: https://doi.org/10.48550/arxiv.2611.29353
+
+- title: 'AscendFHE: Efficient Fully Homomorphic Encryption on Ascend NPUs'
+  authors: [Honghui You, Haoping Yang, Wenzhe Wang, Lei Ju]
+  year: 2026
+  venue: preprint
+  field: fhe
+  scheme: [ckks]
+  ops: [ntt, basis, bootstrap, app]
+  sys_opt: [fusion]
+  focus: '균형 바이트 부호화와 정확한 모듈러 재구성, 행렬 장치와 벡터 장치를 겹쳐 돌리는 파이프라인'
+  device: npu
+  note: Ascend 910B3
+  url: https://doi.org/10.48550/arxiv.2611.29301
+
+- title: 'Implementation and Optimization of HQC Decoding on NPU-Integrated Devices'
+  authors: [Vu Minh Chau, Nguyen Ngoc Kiet, Pham Quang Minh, Mai Xuan Ngoc, Nguyen Duc Anh, Hoang Ta]
+  year: 2026
+  venue: preprint
+  field: pqc
+  scheme: [hqc]
+  ops: [decode, field]
+  focus: 'HQC 복호의 리드-뮬러·리드-솔로몬 단계를 Hexagon 벡터 명령(HVX)에 맞춰 재설계'
+  device: npu
+  note: Qualcomm Hexagon
+  url: https://arxiv.org/abs/2606.01968
+
+- title: 'Heterogeneous CPU–NPU Implementation of the AIMer Post-Quantum Signature for Low Latency on a Mobile SoC'
+  authors: [Myoungsu Shin, Jihoon Jang, Hanbeom Shin, Insung Kim, Dongjae Lee, Donggeun Kwon]
+  year: 2026
+  venue: preprint
+  field: pqc
+  scheme: [vole-mpcith]
+  ops: [hash, linalg]
+  focus: 'AIMer 서명 한 건을 의존 관계에 따라 CPU 와 NPU 로 나눔 — 비밀키가 필요 없는 해시·선형 사상을 NPU 가 맡음'
+  device: npu
+  note: Qualcomm Hexagon
+  url: https://eprint.iacr.org/2026/2486
+
+- title: 'ATTINA: Spatial Acceleration of Additive Number Theoretic Transform for Energy-Efficient zkSNARKs at the Edge'
+  authors: [Yanze Wu, Devin Park, Md Tanvir Arafin]
+  year: 2026
+  venue: dac
+  field: zkp
+  scheme: [binius]
+  ops: [ntt]
+  focus: '이진체 가법 NTT 의 버터플라이는 프로그래머블 논리에, 순열은 AI Engine 에 나눠 배치'
+  device: accel
+  note: Versal AI Engine
+  url: https://doi.org/10.1145/3770743.3804075
+
+- title: 'Thena: Torus Fully Homomorphic Encryption on Energy-Efficient Heterogeneous Architecture'
+  authors: [Yanze Wu, Md Tanvir Arafin]
+  year: 2025
+  venue: iccd
+  field: fhe
+  scheme: [tfhe]
+  ops: [bootstrap, polymul, fft]
+  focus: '파면 구조 다항식 곱셈기를 AI Engine 에 둔 저전력 TFHE 부트스트래핑'
+  device: accel
+  note: Versal AI Engine
+  url: https://doi.org/10.1109/iccd65941.2025.00094
+
+- title: 'A Holistic PS-PL-AIE Co-design for ML-KEM and ML-DSA on Versal AI Platforms'
+  authors: [Ningyue Zhang, Tengfei Wang, Chenghao Chen, Zixin He, Chi Zhang, Pei Cao, Dawu Gu]
+  year: 2026
+  venue: icics
+  field: pqc
+  scheme: [ml-kem, ml-dsa]
+  ops: [ntt, hash, full]
+  focus: '제어는 프로세서, NTT 는 AI Engine, SHAKE 는 프로그래머블 논리가 맡는 세 영역 분담'
+  device: accel
+  note: Versal AI Engine
+  url: https://doi.org/10.1007/978-981-92-6831-3_7
+
+- title: 'Software-Pipelining The Number Theoretic Transform on Neural Processing Units: A Loop-Fission Methodology'
+  authors: [Henri Vermeersch, Thomas de Ruijter, Quinten Norga, Xander Pottier, Ingrid Verbauwhede]
+  year: 2027
+  venue: tches
+  field: ntt
+  scheme: [kernel]
+  ops: [ntt, field]
+  focus: '큰 루프를 작은 루프로 쪼개 소프트웨어 파이프라이닝이 잘 되게 한 NTT(기수 2·4·8)와 Barrett 환원'
+  device: accel
+  note: Versal AI Engine
+  url: https://doi.org/10.46586/tches.v2027.i1.309-334
+
+- title: 'High-Performance Elliptic Curve Point Addition on Versal AI Engine for Multi-Scalar Multiplication'
+  authors: [Ayumi Ohno, Kotaro Shimamura, Shinya Takamaeda-Yamazaki]
+  year: 2026
+  venue: ieee-micro
+  field: zkp
+  scheme: [kernel]
+  ops: [msm, field]
+  focus: '377비트 점 덧셈 — 자리올림을 미루는 표현과 AI Engine 배열의 공간 배치 비교'
+  device: accel
+  note: Versal AI Engine
+  url: https://doi.org/10.1109/mm.2026.3669947
+
+- title: 'Efficient Number Theoretic Transform accelerator on the versal platform powered by the AI Engine'
+  authors: [Zhenshan Bao, Tianhao Zang, Yiqi Liu, Wenbo Zhang]
+  year: 2025
+  venue: fgcs
+  field: ntt
+  scheme: [kernel]
+  ops: [ntt]
+  focus: 'AI Engine 을 쓴 NTT 가속기'
+  device: accel
+  note: Versal AI Engine
+  url: https://doi.org/10.1016/j.future.2025.107728

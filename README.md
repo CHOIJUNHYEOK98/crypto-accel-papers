@@ -1,6 +1,6 @@
-# GPU 암호 가속 논문 목록
+# GPU·TPU·NPU 암호 가속 논문 목록
 
-양자내성암호(Post-Quantum Cryptography, PQC)·영지식 증명(Zero-Knowledge Proof, ZKP)·완전 동형암호(Fully Homomorphic Encryption, FHE)를 GPU 에서 구현·최적화한 논문을 출판처별로 모은 목록이다. 앞으로 TPU(Tensor Processing Unit, 구글 AI 가속기)·NPU(Neural Processing Unit, 신경망 처리 장치) 논문도 넣는다.
+양자내성암호(Post-Quantum Cryptography, PQC)·영지식 증명(Zero-Knowledge Proof, ZKP)·완전 동형암호(Fully Homomorphic Encryption, FHE)를 GPU 와 AI 가속기 — TPU(Tensor Processing Unit, 구글 AI 가속기)·NPU(Neural Processing Unit, 신경망 처리 장치) 등 — 에서 구현·최적화한 논문을 장치별, 출판처별로 모은 목록이다.
 
 - 원본 자료: `data/papers.yml`(논문), `data/venues.yml`(출판처), `data/taxonomy.yml`(분야별 방식·연산·시스템 관점 최적화 이름표)
 - 페이지: `site/index.html` — 생성기 `build.py` 가 `site/template.html` 틀에 자료를 채워 만든다. **손으로 고치지 않는다.**
@@ -15,9 +15,11 @@
      year: 2023
      venue: asplos          # data/venues.yml 의 id
      field: zkp             # pqc · zkp · fhe · ntt
-     device: gpu            # gpu · tpu · npu
+     device: gpu            # gpu · tpu · npu · accel(그 밖의 AI 가속기)
      url: https://doi.org/10.1145/3575693.3575711
    ```
+
+   `device` 는 페이지의 대분류다. GPU 텐서 코어를 쓴 논문은 `gpu`, AMD Versal AI Engine 을 쓴 논문은 `accel` 에 둔다. `gpu` 가 아니면 `note` 에 평가한 장치 이름을 적는다.
 
    제목에 `:` 가 들어 있으면 작은따옴표로 감싼다.
 
@@ -43,7 +45,8 @@
 ## 싣는 기준
 
 - GPU(CUDA·OpenCL·텐서 코어 등) 구현·최적화가 주요 기여인 논문. 응용 시스템 논문 가운데 GPU 구현·평가가 일부로 들어간 것은 `gpu_partial: true`("GPU 평가 포함" 표시).
-- FPGA·ASIC 전용 하드웨어 가속기 논문은 싣지 않는다.
+- TPU·NPU 등 AI 가속기는 이미 있는 장치에 구현하고 평가한 논문만 싣는다.
+- FPGA·ASIC 으로 암호 전용 회로를 만든 논문은 싣지 않는다.
 - 같은 논문의 예비 공개본과 게재본이 함께 있으면 게재본만 적는다. 게재를 확인하지 못한 ePrint·arXiv 원고는 `venue: preprint`.
 
 ## 페이지 보기

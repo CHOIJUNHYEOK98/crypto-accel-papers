@@ -122,6 +122,14 @@
   bk21: 3
   kiise: 최우수
   core: A
+- id: icpp
+  abbr: ICPP
+  name: International Conference on Parallel Processing
+  kind: conference
+  group: 병렬·고성능 계산
+  bk21: 2
+  kiise: 우수
+  core: B
 - id: hpdc
   abbr: HPDC
   name: ACM International Symposium on High-Performance Parallel and Distributed Computing (HPDC)
@@ -154,6 +162,20 @@
   bk21: 3
   kiise: 우수
   core: A
+- id: iccd
+  abbr: ICCD
+  name: IEEE International Conference on Computer Design
+  kind: conference
+  group: 설계 자동화·회로
+  bk21: 1
+  kiise: 우수
+  core: C
+- id: icics
+  abbr: ICICS
+  name: International Conference on Information and Communications Security
+  kind: conference
+  group: 기타 학회·워크숍
+  core: C
 - id: icde
   abbr: ICDE
   name: IEEE International Conference on Data Engineering (ICDE)
@@ -346,6 +368,11 @@
   jif: 2.6
   jif_year: 2025
   jif_q: Q3
+- id: fgcs
+  abbr: FGCS
+  name: Future Generation Computer Systems
+  kind: journal
+  group: 기타 저널
 - id: preprint
   abbr: ePrint · arXiv
   name: ''
